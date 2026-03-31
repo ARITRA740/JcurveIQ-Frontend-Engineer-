@@ -1,0 +1,201 @@
+{
+  "name": "Coordinator interruption",
+  "description": "A partial run that ends in an unrecovered run-level error, leaving one task active and one blocked behind dependencies.",
+  "events": [
+    {
+      "delay_ms": 0,
+      "event": {
+        "type": "run_started",
+        "run_id": "run_error_001",
+        "query": "Prepare a quick risk note on regional bank deposit trends and identify which disclosures need manual review."
+      }
+    },
+    {
+      "delay_ms": 120,
+      "event": {
+        "type": "task_scheduled",
+        "task_id": "t_101",
+        "label": "Collect bank disclosures",
+        "agent_name": "Coordinator",
+        "depends_on": []
+      }
+    },
+    {
+      "delay_ms": 80,
+      "event": {
+        "type": "task_scheduled",
+        "task_id": "t_102",
+        "label": "Validate deposit figures",
+        "agent_name": "Data Validation Agent",
+        "parallel_group": "validation_lanes",
+        "depends_on": ["t_101"]
+      }
+    },
+    {
+      "delay_ms": 80,
+      "event": {
+        "type": "task_scheduled",
+        "task_id": "t_103",
+        "label": "Scan recent management commentary",
+        "agent_name": "News Agent",
+        "parallel_group": "validation_lanes",
+        "depends_on": ["t_101"]
+      }
+    },
+    {
+      "delay_ms": 80,
+      "event": {
+        "type": "task_scheduled",
+        "task_id": "t_104",
+        "label": "Draft risk note",
+        "agent_name": "Synthesis Agent",
+        "depends_on": ["t_102", "t_103"]
+      }
+    },
+    {
+      "delay_ms": 220,
+      "event": {
+        "type": "agent_thought",
+        "id": "thought_error_run",
+        "agent_name": "Coordinator",
+        "thought": "Starting with disclosure collection so the downstream validation task can trace every figure back to a filing."
+      }
+    },
+    {
+      "delay_ms": 360,
+      "event": {
+        "type": "task_started",
+        "task_id": "t_101",
+        "attempt": 1,
+        "message": "Gathering the latest filings and investor presentation updates."
+      }
+    },
+    {
+      "delay_ms": 240,
+      "event": {
+        "type": "tool_call",
+        "task_id": "t_101",
+        "tool_call_id": "tc_101",
+        "tool_name": "filing_fetch",
+        "input_summary": "Collect current quarter disclosures for the covered regional banks."
+      }
+    },
+    {
+      "delay_ms": 480,
+      "event": {
+        "type": "tool_result",
+        "task_id": "t_101",
+        "tool_call_id": "tc_101",
+        "output_summary": "Source pack completed for the target coverage list.",
+        "success": true
+      }
+    },
+    {
+      "delay_ms": 240,
+      "event": {
+        "type": "task_status",
+        "task_id": "t_101",
+        "status": "complete",
+        "attempt": 1,
+        "message": "Disclosure pack is complete.",
+        "quality_score": 0.87
+      }
+    },
+    {
+      "delay_ms": 180,
+      "event": {
+        "type": "task_started",
+        "task_id": "t_102",
+        "attempt": 1,
+        "message": "Reconciling deposit tables against prior-quarter baselines."
+      }
+    },
+    {
+      "delay_ms": 80,
+      "event": {
+        "type": "task_started",
+        "task_id": "t_103",
+        "attempt": 1,
+        "message": "Scanning management commentary for color on deposit pricing and competition."
+      }
+    },
+    {
+      "delay_ms": 160,
+      "event": {
+        "type": "tool_call",
+        "task_id": "t_102",
+        "tool_call_id": "tc_102",
+        "tool_name": "warehouse_query",
+        "input_summary": "Validate deposit balances versus normalized internal tables."
+      }
+    },
+    {
+      "delay_ms": 120,
+      "event": {
+        "type": "tool_call",
+        "task_id": "t_103",
+        "tool_call_id": "tc_103",
+        "tool_name": "news_search",
+        "input_summary": "Search for recent management commentary on funding costs and deposit competition."
+      }
+    },
+    {
+      "delay_ms": 420,
+      "event": {
+        "type": "partial_output",
+        "task_id": "t_103",
+        "output_id": "out_103_a",
+        "content": "Early read: several management teams still describe pricing competition as elevated but manageable.",
+        "is_final": false
+      }
+    },
+    {
+      "delay_ms": 220,
+      "event": {
+        "type": "tool_result",
+        "task_id": "t_103",
+        "tool_call_id": "tc_103",
+        "output_summary": "Recent commentary collected and tagged by issuer.",
+        "success": true
+      }
+    },
+    {
+      "delay_ms": 180,
+      "event": {
+        "type": "task_status",
+        "task_id": "t_103",
+        "status": "complete",
+        "attempt": 1,
+        "message": "Management commentary lane is complete.",
+        "quality_score": 0.85
+      }
+    },
+    {
+      "delay_ms": 160,
+      "event": {
+        "type": "tool_result",
+        "task_id": "t_102",
+        "tool_call_id": "tc_102",
+        "output_summary": "Primary warehouse request timed out before reconciliation finished.",
+        "success": false
+      }
+    },
+    {
+      "delay_ms": 220,
+      "event": {
+        "type": "task_status",
+        "task_id": "t_102",
+        "status": "running",
+        "attempt": 1,
+        "message": "Waiting for the warehouse retry window to reopen."
+      }
+    },
+    {
+      "delay_ms": 520,
+      "event": {
+        "type": "run_error",
+        "message": "Coordinator connection dropped before the validation retry completed."
+      }
+    }
+  ]
+}

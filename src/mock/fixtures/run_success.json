@@ -1,0 +1,419 @@
+{
+  "name": "Recovered parallel research flow",
+  "description": "A successful multi-agent execution with retries, sufficient-data cancellation, streaming outputs, and final synthesis.",
+  "events": [
+    {
+      "delay_ms": 0,
+      "event": {
+        "type": "run_started",
+        "run_id": "run_success_001",
+        "query": "Compare Q2 revenue guidance for Tesla, BYD, and Rivian, then summarize margin risks for a portfolio manager."
+      }
+    },
+    {
+      "delay_ms": 140,
+      "event": {
+        "type": "task_scheduled",
+        "task_id": "t_001",
+        "label": "Build source pack",
+        "agent_name": "Coordinator",
+        "depends_on": []
+      }
+    },
+    {
+      "delay_ms": 80,
+      "event": {
+        "type": "task_scheduled",
+        "task_id": "t_002",
+        "label": "Scan company guidance",
+        "agent_name": "Filings Agent",
+        "parallel_group": "research_lanes",
+        "depends_on": ["t_001"]
+      }
+    },
+    {
+      "delay_ms": 80,
+      "event": {
+        "type": "task_scheduled",
+        "task_id": "t_003",
+        "label": "Model margin pressure",
+        "agent_name": "Finance Agent",
+        "parallel_group": "research_lanes",
+        "depends_on": ["t_001"]
+      }
+    },
+    {
+      "delay_ms": 80,
+      "event": {
+        "type": "task_scheduled",
+        "task_id": "t_004",
+        "label": "Collect sell-side color",
+        "agent_name": "Market Intel Agent",
+        "parallel_group": "research_lanes",
+        "depends_on": ["t_001"]
+      }
+    },
+    {
+      "delay_ms": 80,
+      "event": {
+        "type": "task_scheduled",
+        "task_id": "t_005",
+        "label": "Synthesize analyst brief",
+        "agent_name": "Synthesis Agent",
+        "depends_on": ["t_001", "t_002", "t_003"]
+      }
+    },
+    {
+      "delay_ms": 250,
+      "event": {
+        "type": "agent_thought",
+        "id": "thought_run_001",
+        "agent_name": "Coordinator",
+        "thought": "Establishing a clean source pack first so downstream agents only compare like-for-like guidance windows."
+      }
+    },
+    {
+      "delay_ms": 420,
+      "event": {
+        "type": "task_started",
+        "task_id": "t_001",
+        "attempt": 1,
+        "message": "Collecting the latest company guidance excerpts and timestamping each source."
+      }
+    },
+    {
+      "delay_ms": 240,
+      "event": {
+        "type": "tool_call",
+        "task_id": "t_001",
+        "tool_call_id": "tc_001",
+        "tool_name": "web_search",
+        "input_summary": "Tesla, BYD, and Rivian Q2 guidance updates from investor materials and earnings transcripts."
+      }
+    },
+    {
+      "delay_ms": 520,
+      "event": {
+        "type": "tool_result",
+        "task_id": "t_001",
+        "tool_call_id": "tc_001",
+        "output_summary": "Captured current investor deck references plus transcript snippets for all three issuers.",
+        "success": true
+      }
+    },
+    {
+      "delay_ms": 220,
+      "event": {
+        "type": "partial_output",
+        "task_id": "t_001",
+        "output_id": "out_001",
+        "content": "Source pack is live: Tesla and Rivian updated guidance language is aligned, BYD guidance remains more directional than numeric.",
+        "is_final": false
+      }
+    },
+    {
+      "delay_ms": 320,
+      "event": {
+        "type": "task_status",
+        "task_id": "t_001",
+        "status": "complete",
+        "attempt": 1,
+        "message": "Baseline source pack is ready for specialist agents.",
+        "quality_score": 0.89
+      }
+    },
+    {
+      "delay_ms": 220,
+      "event": {
+        "type": "task_started",
+        "task_id": "t_002",
+        "attempt": 1,
+        "message": "Comparing official guidance language issuer by issuer."
+      }
+    },
+    {
+      "delay_ms": 70,
+      "event": {
+        "type": "task_started",
+        "task_id": "t_003",
+        "attempt": 1,
+        "message": "Stress-testing margins against pricing, mix, and capex commentary."
+      }
+    },
+    {
+      "delay_ms": 70,
+      "event": {
+        "type": "task_started",
+        "task_id": "t_004",
+        "attempt": 1,
+        "message": "Pulling incremental broker commentary for context."
+      }
+    },
+    {
+      "delay_ms": 120,
+      "event": {
+        "type": "tool_call",
+        "task_id": "t_002",
+        "tool_call_id": "tc_002",
+        "tool_name": "filings_diff",
+        "input_summary": "Diff current guidance wording versus the prior quarter for Tesla, BYD, and Rivian."
+      }
+    },
+    {
+      "delay_ms": 90,
+      "event": {
+        "type": "tool_call",
+        "task_id": "t_003",
+        "tool_call_id": "tc_003",
+        "tool_name": "scenario_model",
+        "input_summary": "Estimate margin pressure from price cuts, volume mix, and utilization changes."
+      }
+    },
+    {
+      "delay_ms": 90,
+      "event": {
+        "type": "tool_call",
+        "task_id": "t_004",
+        "tool_call_id": "tc_004",
+        "tool_name": "market_notes_api",
+        "input_summary": "Fetch fresh sell-side notes on EV demand elasticity and margin commentary."
+      }
+    },
+    {
+      "delay_ms": 420,
+      "event": {
+        "type": "tool_result",
+        "task_id": "t_003",
+        "tool_call_id": "tc_003",
+        "output_summary": "Tesla screens as most exposed to pricing pressure; Rivian remains volume-sensitive; BYD retains mix support.",
+        "success": true
+      }
+    },
+    {
+      "delay_ms": 140,
+      "event": {
+        "type": "partial_output",
+        "task_id": "t_003",
+        "output_id": "out_003_a",
+        "content": "Early read: Tesla margin risk is the steepest because pricing remains the cleanest near-term lever.",
+        "is_final": false
+      }
+    },
+    {
+      "delay_ms": 120,
+      "event": {
+        "type": "tool_result",
+        "task_id": "t_002",
+        "tool_call_id": "tc_002",
+        "output_summary": "Tesla and Rivian provided clearer quantitative framing; BYD stayed more qualitative but supportive.",
+        "success": true
+      }
+    },
+    {
+      "delay_ms": 140,
+      "event": {
+        "type": "partial_output",
+        "task_id": "t_002",
+        "output_id": "out_002_a",
+        "content": "Guidance delta draft: Rivian is improving into scale, Tesla still prioritizes affordability, BYD is steady but less explicit on the topline.",
+        "is_final": false
+      }
+    },
+    {
+      "delay_ms": 120,
+      "event": {
+        "type": "tool_result",
+        "task_id": "t_004",
+        "tool_call_id": "tc_004",
+        "output_summary": "Broker API throttled after returning only partial headline metadata.",
+        "success": false
+      }
+    },
+    {
+      "delay_ms": 250,
+      "event": {
+        "type": "task_status",
+        "task_id": "t_004",
+        "status": "failed",
+        "attempt": 1,
+        "message": "Primary market notes source rate-limited the request window."
+      }
+    },
+    {
+      "delay_ms": 420,
+      "event": {
+        "type": "task_status",
+        "task_id": "t_004",
+        "status": "running",
+        "attempt": 2,
+        "message": "Retrying with a narrower broker universe and cached excerpts."
+      }
+    },
+    {
+      "delay_ms": 140,
+      "event": {
+        "type": "tool_call",
+        "task_id": "t_004",
+        "tool_call_id": "tc_005",
+        "tool_name": "cached_research",
+        "input_summary": "Use cached tier-one broker excerpts covering EV margin commentary from the last seven days."
+      }
+    },
+    {
+      "delay_ms": 200,
+      "event": {
+        "type": "partial_output",
+        "task_id": "t_003",
+        "output_id": "out_003_b",
+        "content": "Final margin view: Tesla has the weakest near-term margin setup, Rivian improves with scale, and BYD keeps the best mix resilience.",
+        "is_final": true
+      }
+    },
+    {
+      "delay_ms": 160,
+      "event": {
+        "type": "task_status",
+        "task_id": "t_003",
+        "status": "complete",
+        "attempt": 1,
+        "message": "Margin pressure model is stable enough for synthesis.",
+        "quality_score": 0.93
+      }
+    },
+    {
+      "delay_ms": 140,
+      "event": {
+        "type": "partial_output",
+        "task_id": "t_002",
+        "output_id": "out_002_b",
+        "content": "Final guidance scan: Tesla and Rivian offer the cleanest quantitative signals; BYD remains directionally constructive but less measurable.",
+        "is_final": true
+      }
+    },
+    {
+      "delay_ms": 150,
+      "event": {
+        "type": "task_status",
+        "task_id": "t_002",
+        "status": "complete",
+        "attempt": 1,
+        "message": "Guidance deltas are ready for the final brief.",
+        "quality_score": 0.91
+      }
+    },
+    {
+      "delay_ms": 120,
+      "event": {
+        "type": "tool_result",
+        "task_id": "t_004",
+        "tool_call_id": "tc_005",
+        "output_summary": "Cached excerpts largely repeated already captured evidence and added little incremental signal.",
+        "success": true
+      }
+    },
+    {
+      "delay_ms": 240,
+      "event": {
+        "type": "task_status",
+        "task_id": "t_004",
+        "status": "cancelled",
+        "attempt": 2,
+        "reason": "sufficient_data",
+        "message": "Cancelled after enough overlapping evidence was gathered from the completed research lanes."
+      }
+    },
+    {
+      "delay_ms": 320,
+      "event": {
+        "type": "task_started",
+        "task_id": "t_005",
+        "attempt": 1,
+        "message": "Merging the best signals into an analyst-friendly final brief."
+      }
+    },
+    {
+      "delay_ms": 200,
+      "event": {
+        "type": "agent_thought",
+        "id": "thought_task_005",
+        "task_id": "t_005",
+        "agent_name": "Synthesis Agent",
+        "thought": "Emphasizing relative margin risk and confidence instead of flooding the user with every source excerpt."
+      }
+    },
+    {
+      "delay_ms": 220,
+      "event": {
+        "type": "partial_output",
+        "task_id": "t_005",
+        "output_id": "out_005_a",
+        "content": "Drafting final brief: Tesla appears to carry the most visible near-term margin risk, while Rivian improves off a lower base and BYD remains better insulated by mix.",
+        "is_final": false
+      }
+    },
+    {
+      "delay_ms": 260,
+      "event": {
+        "type": "partial_output",
+        "task_id": "t_005",
+        "output_id": "out_005_b",
+        "content": "Adding analyst framing: guidance quality is strongest for Tesla and Rivian, so conviction is highest on those names and more moderate on BYD.",
+        "is_final": false
+      }
+    },
+    {
+      "delay_ms": 260,
+      "event": {
+        "type": "partial_output",
+        "task_id": "t_005",
+        "output_id": "out_005_c",
+        "content": "Final brief ready: Tesla has the sharpest margin headwind due to pricing pressure, Rivian is improving as scale builds, and BYD looks comparatively steadier because of stronger mix support despite lower guidance precision.",
+        "is_final": true
+      }
+    },
+    {
+      "delay_ms": 200,
+      "event": {
+        "type": "task_status",
+        "task_id": "t_005",
+        "status": "complete",
+        "attempt": 1,
+        "message": "Final synthesis is ready to present.",
+        "quality_score": 0.96
+      }
+    },
+    {
+      "delay_ms": 160,
+      "event": {
+        "type": "final_output",
+        "summary": "Tesla carries the clearest near-term margin risk because guidance still leans on affordability and pricing flexibility, while Rivian's outlook is improving with scale and BYD remains comparatively resilient through product mix. Confidence is strongest where guidance is explicit, so the panel intentionally weights Tesla and Rivian evidence more heavily than the softer BYD language.",
+        "citations": [
+          {
+            "id": "c_001",
+            "title": "Tesla investor update",
+            "source": "Investor materials",
+            "note": "Used for the current affordability and pricing posture."
+          },
+          {
+            "id": "c_002",
+            "title": "Rivian earnings transcript",
+            "source": "Earnings transcript",
+            "note": "Used for scale and utilization commentary."
+          },
+          {
+            "id": "c_003",
+            "title": "BYD guidance excerpt",
+            "source": "Company commentary",
+            "note": "Used for the more qualitative topline framing and mix support."
+          }
+        ]
+      }
+    },
+    {
+      "delay_ms": 220,
+      "event": {
+        "type": "run_complete"
+      }
+    }
+  ]
+}
