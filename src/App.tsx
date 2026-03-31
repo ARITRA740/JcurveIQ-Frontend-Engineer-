@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { AgentRunPanel } from "./components/AgentRunPanel";
 import { useMockRun } from "./hooks/useMockRun";
 import runErrorFixture from "./mock/fixtures/run_error.json";
@@ -21,11 +21,14 @@ export default function App() {
     key: 0,
   });
   const { snapshot, elapsedMs } = useMockRun(activeRun.fixture, activeRun.key);
+  const activeFixtureName = activeRun.fixture?.name;
 
   function startFixture(fixture: MockFixture) {
-    setActiveRun({
-      fixture,
-      key: Date.now(),
+    startTransition(() => {
+      setActiveRun({
+        fixture,
+        key: Date.now(),
+      });
     });
   }
 
@@ -33,7 +36,7 @@ export default function App() {
     <main className="min-h-screen px-4 py-6 text-slate-900 sm:px-6 lg:px-10 lg:py-8">
       <div className="mx-auto max-w-7xl space-y-8">
         <section className="panel-surface overflow-hidden">
-          <div className="grid gap-6 px-6 py-6 lg:grid-cols-[1.15fr_0.85fr] lg:px-8">
+          <div className="grid gap-6 px-6 py-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-teal-700">
                 JcurveIQ Take-Home
@@ -46,50 +49,96 @@ export default function App() {
                 dependencies, streaming outputs, retries, cancellations, and a prominent final
                 synthesis.
               </p>
+
+              <div className="mt-6 flex flex-wrap gap-2">
+                {["Reducer-driven state", "Parallel execution", "Backend-free demo"].map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-sm font-medium text-slate-700"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
             </div>
 
-            <div className="rounded-[28px] border border-slate-200 bg-slate-50/90 p-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-                Demo controls
-              </p>
-              <div className="mt-4 grid gap-3">
-                <button
-                  type="button"
-                  onClick={() => startFixture(fixtures.success)}
-                  className="rounded-2xl bg-slate-950 px-4 py-3 text-left text-sm font-medium text-white transition hover:bg-slate-800"
-                >
-                  Run success fixture
-                  <span className="mt-1 block text-xs font-normal text-slate-300">
-                    Includes retry recovery, sufficient-data cancellation, and final synthesis.
+            <div className="space-y-4 rounded-[28px] border border-slate-200 bg-slate-50/90 p-5">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                    Demo controls
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    Choose a scenario and replay it as often as you want.
+                  </p>
+                </div>
+                {activeFixtureName ? (
+                  <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-sm font-medium text-teal-700">
+                    {activeFixtureName}
                   </span>
-                </button>
+                ) : null}
+              </div>
 
-                <button
-                  type="button"
-                  onClick={() => startFixture(fixtures.error)}
-                  className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left text-sm font-medium text-slate-900 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  Run error fixture
-                  <span className="mt-1 block text-xs font-normal text-slate-500">
-                    Ends with a run-level error while one task is still active and one is blocked.
-                  </span>
-                </button>
+              <div className="grid gap-3">
+                {([
+                  {
+                    id: "success",
+                    title: "Run success fixture",
+                    description:
+                      "Includes retry recovery, sufficient-data cancellation, and a completed synthesis.",
+                  },
+                  {
+                    id: "error",
+                    title: "Run error fixture",
+                    description:
+                      "Ends with a run-level error while one task is still active and another is blocked.",
+                  },
+                ] as const).map((fixtureOption) => {
+                  const fixture = fixtures[fixtureOption.id];
+                  const isActive = activeFixtureName === fixture.name;
 
-                <button
-                  type="button"
-                  onClick={() =>
+                  return (
+                    <button
+                      key={fixtureOption.id}
+                      type="button"
+                      onClick={() => startFixture(fixture)}
+                      className={`rounded-2xl border px-4 py-4 text-left transition ${
+                        isActive
+                          ? "border-slate-950 bg-slate-950 text-white"
+                          : "border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      <span className="text-sm font-semibold">{fixtureOption.title}</span>
+                      <span
+                        className={`mt-1 block text-xs leading-5 ${
+                          isActive ? "text-slate-300" : "text-slate-500"
+                        }`}
+                      >
+                        {fixtureOption.description}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  startTransition(() => {
                     setActiveRun({
                       fixture: null,
                       key: Date.now(),
-                    })
-                  }
-                  className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
-                >
-                  Clear panel
-                  <span className="mt-1 block text-xs font-normal text-slate-500">
-                    Return to the empty state.
-                  </span>
-                </button>
+                    });
+                  })
+                }
+                className="w-full rounded-2xl border border-slate-200 bg-slate-100 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-200/70"
+              >
+                Clear panel
+              </button>
+
+              <div className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-4 text-sm leading-6 text-sky-900">
+                Real-world note: this project intentionally stays backend-free and does not embed
+                any live API keys in the client bundle.
               </div>
             </div>
           </div>

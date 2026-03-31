@@ -1,5 +1,6 @@
 import type { AgentRunSnapshot } from "../types/run";
 import { FinalOutputPanel } from "./FinalOutputPanel";
+import { RunInsightsPanel } from "./RunInsightsPanel";
 import { RunHeader } from "./RunHeader";
 import { TaskList } from "./TaskList";
 
@@ -80,8 +81,9 @@ export function AgentRunPanel({ snapshot, elapsedMs }: AgentRunPanelProps) {
 
       <div className="grid gap-6 xl:grid-cols-[1.45fr_0.95fr] xl:items-start">
         <TaskList tasks={snapshot.tasks} taskOrder={snapshot.taskOrder} />
-        <div className="xl:sticky xl:top-6">
+        <div className="space-y-6 xl:sticky xl:top-6">
           <FinalOutputPanel finalOutput={snapshot.finalOutput} run={snapshot.run} />
+          <RunInsightsPanel snapshot={snapshot} />
         </div>
       </div>
     </div>

@@ -18,6 +18,13 @@ npm run dev
 
 3. Open the local URL printed by Vite.
 
+4. Optional production checks:
+
+```bash
+npm run check
+npm run build
+```
+
 ## How To Run
 
 - The app opens in an empty state.
@@ -31,6 +38,11 @@ npm run dev
 - `Run success fixture` loads `src/mock/fixtures/run_success.json`.
 - `Run error fixture` loads `src/mock/fixtures/run_error.json`.
 - Press the same fixture button again to replay it from the start.
+
+## Security Note
+
+- No API key is required for this project.
+- The app is intentionally backend-free and mock-driven, so production secrets should not be placed in the frontend bundle or committed to the repo.
 
 ## Project Structure
 

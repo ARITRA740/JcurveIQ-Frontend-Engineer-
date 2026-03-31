@@ -101,12 +101,36 @@ export function TaskList({ tasks, taskOrder }: TaskListProps) {
 
             <div className="grid gap-4 xl:grid-cols-3">
               {block.tasks.map((task) => (
-                <TaskCard key={task.id} task={task} />
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  dependencies={task.dependsOn.map((dependencyId) => {
+                    const dependency = tasks[dependencyId];
+
+                    return {
+                      id: dependencyId,
+                      label: dependency?.label ?? dependencyId,
+                      status: dependency?.status ?? "pending",
+                    };
+                  })}
+                />
               ))}
             </div>
           </section>
         ) : (
-          <TaskCard key={block.tasks[0].id} task={block.tasks[0]} />
+          <TaskCard
+            key={block.tasks[0].id}
+            task={block.tasks[0]}
+            dependencies={block.tasks[0].dependsOn.map((dependencyId) => {
+              const dependency = tasks[dependencyId];
+
+              return {
+                id: dependencyId,
+                label: dependency?.label ?? dependencyId,
+                status: dependency?.status ?? "pending",
+              };
+            })}
+          />
         ),
       )}
     </section>
